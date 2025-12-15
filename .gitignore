@@ -1,0 +1,15 @@
+node_modules
+pnpm-lock.yaml
+yarn.lock
+package-lock.json
+.DS_Store
+AGENTS.md
+.env
+.env.*
+.prisma
+/dist
+/.turbo
+/.vercel
+/.idea
+coverage
+.vscode

@@ -1,0 +1,68 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id        String          @id @default(cuid())
+  email     String          @unique
+  name      String?
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+  recipes   Recipe[]
+  pantry    PantryItem[]
+}
+
+model Recipe {
+  id          String             @id @default(cuid())
+  title       String
+  summary     String?
+  sourceUrl   String?
+  createdAt   DateTime           @default(now())
+  updatedAt   DateTime           @updatedAt
+  ingredients RecipeIngredient[]
+  steps       Step[]
+  author      User?              @relation(fields: [authorId], references: [id])
+  authorId    String?
+}
+
+model Ingredient {
+  id        String             @id @default(cuid())
+  name      String             @unique
+  alwaysOn  Boolean            @default(false)
+  createdAt DateTime           @default(now())
+  updatedAt DateTime           @updatedAt
+  recipes   RecipeIngredient[]
+  pantry    PantryItem[]
+}
+
+model RecipeIngredient {
+  id           String     @id @default(cuid())
+  recipe       Recipe     @relation(fields: [recipeId], references: [id])
+  recipeId     String
+  ingredient   Ingredient @relation(fields: [ingredientId], references: [id])
+  ingredientId String
+  quantity     String?
+  note         String?
+}
+
+model Step {
+  id        String   @id @default(cuid())
+  index     Int
+  content   String
+  recipe    Recipe   @relation(fields: [recipeId], references: [id])
+  recipeId  String
+}
+
+model PantryItem {
+  id           String     @id @default(cuid())
+  user         User       @relation(fields: [userId], references: [id])
+  userId       String
+  ingredient   Ingredient @relation(fields: [ingredientId], references: [id])
+  ingredientId String
+  alwaysHave   Boolean    @default(false)
+}
